@@ -1,0 +1,27 @@
+{
+    "league": {
+        "name": "Liga Nacional",
+        "rivals": [
+            {
+                "name": "Atlético Sur",
+                "stats": {
+                    "def": 70,
+                    "med": 50,
+                    "atk": 80
+                }
+            }
+        ]
+    },
+    "intCup": {
+        "name": "Copa Libertadores",
+        "rivals": []
+    },
+    "natCup": {
+        "name": "Copa Argentina",
+        "rivals": []
+    },
+    "clubWC": {
+        "name": "Mundial de Clubes",
+        "rivals": []
+    }
+}
