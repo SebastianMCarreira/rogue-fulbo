@@ -18,6 +18,7 @@ export enum Position {
   DF = 'DF',
   MF = 'MF',
   FW = 'FW',
+  SB = 'SB'
 }
 
 export type PeakAge = 24 | 28 | 32 | 35;
@@ -30,6 +31,7 @@ export class Player {
   age: number;
   ovr: number;
   name: string;
+  id: string;
 
   constructor(position: Position, age: number) {
     if (age < 16 || age > 40) {
@@ -37,6 +39,7 @@ export class Player {
     }
 
     this.name = playerGeneration.names[Math.floor(Math.random() * playerGeneration.names.length)] + ' ' + playerGeneration.lastnames[Math.floor(Math.random() * playerGeneration.lastnames.length)];
+    this.id = crypto.randomUUID();
 
     this.position = position;
     this.age = age;
@@ -59,10 +62,10 @@ export class Player {
   private randomPotential(): number {
     const r = Math.random();
 
-    if (r < 0.40) return randomInt(55, 69);
-    if (r < 0.75) return randomInt(70, 79);
-    if (r < 0.93) return randomInt(80, 89);
-    if (r < 0.99) return randomInt(90, 94);
+    if (r < 0.40) return randomInt(65, 75);
+    if (r < 0.75) return randomInt(76, 80);
+    if (r < 0.93) return randomInt(81, 89);
+    if (r < 0.99) return randomInt(90, 97);
     return randomInt(95, 99);
   }
 
@@ -99,5 +102,20 @@ export class Player {
 
   shortName(): string {
     return this.name[0] + '. ' + this.name.split(' ')[1];
+  }
+
+  getOvrCategory(): string {
+    if (this.ovr >= 90) {
+      return "90"
+    } else if (this.ovr >= 80) {
+      return "80"
+    } else if (this.ovr >= 70) {
+      return "70"
+    } else if (this.ovr >= 60) {
+      return "60"
+    } else if (this.ovr >= 50) {
+      return "50"
+    }
+    return "40"
   }
 }

@@ -27,8 +27,31 @@ button { font: inherit; }
 
 .pitch { border-radius: 24px; border: 3px solid #6ff0b1; padding: 18px; background: linear-gradient(135deg, #0b562b, #0f3d27); min-height: 480px; display: flex; flex-direction: column; justify-content: space-between; }
 .pitch-line { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
-.player-card { min-width: 120px; border-radius: 14px; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.2); padding: 10px; text-align: center; }
+.player-card {
+  min-width: 120px;
+  border-radius: 50px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  padding: 10px;
+  text-align: center;
+  cursor: pointer;
+  margin: 2px;
+}
+.player-card:hover {
+  border: 3px solid rgba(34, 50, 65, 0.2);
+  margin: 0px;
+}
 .goalkeeper { background: rgba(125,212,255,0.25); }
+.player-ovr { background: rgba(4, 6, 7, 0.25); color: rgb(207, 207, 207); font-weight: 500; font-size: small; border-radius: 50px; padding: 3px;}
+.player-ovr-40 { color: rgb(200, 64, 10) }
+.player-ovr-50 { color: rgb(200, 124, 10) }
+.player-ovr-60 { color: rgb(187, 200, 10) }
+.player-ovr-70 { color: rgb(118, 200, 10) }
+.player-ovr-80 { color: rgb(8, 173, 44) }
+.player-ovr-90 { color: rgb(65, 123, 231) }
+.player-position { background: rgba(4, 6, 7, 0.25); color: rgb(207, 207, 207); font-weight: 500; font-size: small; border-radius: 50px; padding: 3px;}
+.player-menu { padding: 2px; background: rgb(79 95 107); position: absolute; border-radius: 50px}
+.player-menu>span { padding: 2px; font-size: large; }
 
 .stats-list { list-style: none; padding: 0; margin: 0 0 16px; display: grid; gap: 10px; }
 .stats-list li { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.08); }
@@ -43,3 +66,5 @@ button { font: inherit; }
   .main-grid { grid-template-columns: 1fr; }
   .panel-large { grid-row: auto; }
 }
+
+.hidden { display: none; }

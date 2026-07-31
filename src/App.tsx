@@ -7,6 +7,12 @@ import {
   StateMachine,
   Team,
 } from './models';
+import {
+  PlayerChip
+} from './UI'
+globalThis.selectedPlayerA;
+globalThis.selectedPlayerB;
+globalThis.runninSubstitution = false;
 
 const eventDeck: GameEvent[] = [
   new GameEvent(
@@ -58,38 +64,40 @@ function App() {
         <div className="topbar-stats">
           <span>Season {team.season}</span>
           <span>Budget: {team.budget.toLocaleString()}</span>
-          <span>Formation: {team.formation}</span>
         </div>
       </header>
 
-      <main className="main-grid">
+      <main className="main-grid" id="main">
         <section className="panel panel-large">
           <div className="panel-header">
             <h2>Team Sheet</h2>
-            <p>4-3-3 shape with your current first XI.</p>
+            <p>Set your starting XI.</p>
           </div>
 
           <div className="pitch">
             <div className="pitch-line">
-              {team.lineUp.filter((player) => player.position === Position.GK).map((player) => (
-                <div className="player-card goalkeeper" key={player.name}>{player.shortName()} ({player.ovr})</div>
+                <PlayerChip player={team.goalkeeper} type="lineUp" team={team}></PlayerChip>
+            </div>
+            <div className="pitch-line">
+              {team.defenders.map((player) => (
+                <PlayerChip player={player} type="lineUp" team={team}></PlayerChip>
               ))}
             </div>
             <div className="pitch-line">
-              {team.lineUp.filter((player) => player.position === Position.DF).map((player) => (
-                <div className="player-card" key={player.name}>{player.shortName()} ({player.ovr})</div>
+              {team.midfielders.map((player) => (
+                <PlayerChip player={player} type="lineUp" team={team}></PlayerChip>
               ))}
             </div>
             <div className="pitch-line">
-              {team.lineUp.filter((player) => player.position === Position.MF).map((player) => (
-                <div className="player-card" key={player.name}>{player.shortName()} ({player.ovr})</div>
+              {team.forwards.map((player) => (
+                <PlayerChip player={player} type="lineUp" team={team}></PlayerChip>
               ))}
             </div>
-            <div className="pitch-line">
-              {team.lineUp.filter((player) => player.position === Position.FW).map((player) => (
-                <div className="player-card" key={player.name}>{player.shortName()} ({player.ovr})</div>
-              ))}
-            </div>
+          </div>
+          <div className="player-menu hidden" id="player-menu">
+              <span id="substitute-button">🔁</span>
+              <span id="info-button">ℹ️</span>
+              <span id="sell-button">❌</span>
           </div>
         </section>
 
@@ -101,7 +109,7 @@ function App() {
           <ul className="stats-list">
             <li>Average squad rating: {averageStats}</li>
             {team.squad.map((player) => (
-              <li key={player.name}>[{player.position}] {player.name} ({player.ovr})</li>
+              <PlayerChip player={player} type="list" team={team}></PlayerChip>
             ))}
           </ul>
           <div className="message-box" role="log" aria-live="polite">
