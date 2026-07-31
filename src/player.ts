@@ -1,0 +1,103 @@
+import playerGeneration from './player-generation.json';
+
+export function randomInt(min: number, max: number): number {
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+export type RivalTeam = {
+  name: string;
+  stats: {
+    def: number;
+    med: number;
+    atk: number;
+  };
+};
+
+export enum Position {
+  GK = 'GK',
+  DF = 'DF',
+  MF = 'MF',
+  FW = 'FW',
+}
+
+export type PeakAge = 24 | 28 | 32 | 35;
+
+export class Player {
+  readonly position: Position;
+  readonly peakAge: PeakAge;
+  readonly potential: number;
+
+  age: number;
+  ovr: number;
+  name: string;
+
+  constructor(position: Position, age: number) {
+    if (age < 16 || age > 40) {
+      throw new Error('Age must be between 16 and 40.');
+    }
+
+    this.name = playerGeneration.names[Math.floor(Math.random() * playerGeneration.names.length)] + ' ' + playerGeneration.lastnames[Math.floor(Math.random() * playerGeneration.lastnames.length)];
+
+    this.position = position;
+    this.age = age;
+
+    this.peakAge = this.randomPeakAge();
+    this.potential = this.randomPotential();
+
+    this.ovr = Math.round(this.calculateOvr());
+  }
+
+  private randomPeakAge(): PeakAge {
+    const r = Math.random();
+
+    if (r < 0.15) return 24;
+    if (r < 0.60) return 28;
+    if (r < 0.90) return 32;
+    return 35;
+  }
+
+  private randomPotential(): number {
+    const r = Math.random();
+
+    if (r < 0.40) return randomInt(55, 69);
+    if (r < 0.75) return randomInt(70, 79);
+    if (r < 0.93) return randomInt(80, 89);
+    if (r < 0.99) return randomInt(90, 94);
+    return randomInt(95, 99);
+  }
+
+  private calculateOvr(): number {
+    const START_AGE = 16;
+    const START_PERCENT = 0.45;
+
+    const startingStat = this.potential * START_PERCENT;
+
+    if (this.age <= this.peakAge) {
+      const progress = (this.age - START_AGE) / (this.peakAge - START_AGE);
+      return startingStat + (this.potential - startingStat) * progress;
+    }
+
+    let stat = this.potential;
+
+    for (let yearsPastPeak = 0; yearsPastPeak < this.age - this.peakAge; yearsPastPeak++) {
+      const loss = 0.25 + 0.15 * yearsPastPeak;
+      stat -= loss;
+    }
+
+    return Math.max(stat, 1);
+  }
+
+  ageUp(): boolean {
+    if (this.age >= 40) {
+      return false;
+    }
+
+    this.age++;
+    this.ovr = Math.round(this.calculateOvr());
+    return true;
+  }
+
+  shortName(): string {
+    return this.name[0] + '. ' + this.name.split(' ')[1];
+  }
+}
