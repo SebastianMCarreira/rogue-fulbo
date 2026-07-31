@@ -1,0 +1,125 @@
+[
+    {
+        "text": "Oportunidad de sponsor turbio",
+        "choice-1": {
+            "text": "Aceptar",
+            "effects": [
+                { "magnitude": 1, "property": "finance" },
+                { "magnitude": -1, "property": "fans-amenity" }
+            ]
+        },
+        "choice-2": {
+            "text": "Dejarla pasar",
+            "effects": []
+        }
+    },
+    {
+        "text": "Juego de leyendas",
+        "choice-1": {
+            "text": "Que jueguen los ídolos",
+            "effects": [
+                { "magnitude": 2, "property": "fans-amenity" }
+            ]
+        },
+        "choice-2": {
+            "text": "Que participen las juveniles",
+            "effects": [
+                { "magnitude": 1, "property": "youth-academy" }
+            ]
+        }
+    },
+    {
+        "text": "Los jeques quieren invertir en el semillero",
+        "choice-1": {
+            "text": "Aceptar",
+            "effects": [
+                { "magnitude": 2, "property": "finance" },
+                { "magnitude": -1, "property": "youth-academy" }
+            ]
+        },
+        "choice-2": {
+            "text": "Rechazar",
+            "effects": [
+                { "magnitude": 1, "property": "fans-amenity" }
+            ]
+        }
+    },
+    {
+        "text": "Ataque de la barra a los jugadores",
+        "choice-1": {
+            "text": "La barra está para eso",
+            "effects": [
+                { "magnitude": 1, "property": "big-game" },
+                { "magnitude": -1, "property": "team-amenity" }
+            ]
+        },
+        "choice-2": {
+            "text": "Defender a los jugadores",
+            "effects": [
+                { "magnitude": 1, "property": "team-amenity" },
+                { "magnitude": -1, "property": "fans-amenity" }
+            ]
+        }
+    },
+    {
+        "text": "Renegociación de sueldos",
+        "choice-1": {
+            "text": "Bajar sueldos",
+            "effects": [
+                { "magnitude": 1, "property": "finance" },
+                { "magnitude": -1, "property": "team-amenity" }
+            ]
+        },
+        "choice-2": {
+            "text": "Mantenerlos como están",
+            "effects": [
+                { "magnitude": 1, "property": "team-amenity" }
+            ]
+        }
+    },
+    {
+        "text": "Lesiones leves de pretemporada",
+        "choice-1": {
+            "text": "Reducir las cargas",
+            "effects": [
+                { "magnitude": 1, "property": "fatigue" },
+                { "magnitude": -1, "property": "tactical" },
+                { "magnitude": 1, "property": "team-amenity" }
+            ]
+        },
+        "choice-2": {
+            "text": "Seguir como veníamos",
+            "effects": [
+                { "magnitude": 2, "property": "fatigue" }
+            ]
+        }
+    },
+    {
+        "text": "Jugador fotografiado en fiestas",
+        "choice-1": {
+            "text": "Así son los chicos",
+            "effects": [
+                { "magnitude": 1, "property": "team-amenity" },
+                { "magnitude": -1, "property": "development" }
+            ]
+        },
+        "choice-2": {
+            "text": "Un regaño y listo",
+            "effects": []
+        }
+    },
+    {
+        "text": "Los jugadores piden más días de vacaciones",
+        "choice-1": {
+            "text": "Aceptar",
+            "effects": [
+                { "magnitude": 2, "property": "team-amenity" },
+                { "magnitude": -1, "property": "tactical" }
+            ]
+        },
+        "choice-2": {
+            "text": "Rechazar",
+            "effects": []
+        }
+    }
+]

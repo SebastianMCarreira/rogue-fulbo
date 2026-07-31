@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import teamsData from './teams.json';
+import playerGeneration from './player-generation.json';
 
 const TURN_LENGTH_TIME = 5;
 
@@ -8,7 +9,7 @@ function wait(s: number) {
 }
 
 class StateMachine {
-    private state: string = "start"
+    private state: string = "initialize"
     constructor(
         public team: Team,
         public season: Season,
@@ -53,6 +54,9 @@ class StateMachine {
 
     nextState() {
       wait(TURN_LENGTH_TIME).then(() => {
+        if (this.state === 'initialize'){
+          this.state = 'start'
+        }
         if (this.state === 'start') {
             this.state = 'summer-window';
             console.log('Starting summer transfer window...');
@@ -138,6 +142,10 @@ class Season {
     }
 }
 
+function  randomInt(min: number, max: number): number {
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
 type RivalTeam = {
     name: string;
     stats: {
@@ -147,62 +155,162 @@ type RivalTeam = {
     };
 };
 
-type PlayerPosition = 'GK' | 'DF' | 'MF' | 'FW';
+enum Position {
+    GK = "GK",
+    DF = "DF",
+    MF = "MF",
+    FW = "FW"
+}
+
+type PeakAge = 24 | 28 | 32 | 35;
 
 class Player {
-  constructor(
-    public id: number,
-    public name: string,
-    public position: PlayerPosition,
-    public def: number,
-    public med: number,
-    public atk: number,
-    public cost: number
-  ) {}
+  readonly position: Position;
+  readonly peakAge: PeakAge;
+  readonly potential: number;
+  
+  age: number;
+  ovr: number;
+  name: string;
 
-  getOverallScore(): number {
-    return this.def + this.med + this.atk;
+  constructor(position: Position, age: number) {
+      if (age < 16 || age > 40) {
+          throw new Error("Age must be between 16 and 40.");
+      }
+
+      this.name = playerGeneration.names[Math.floor(Math.random() * playerGeneration.names.length)] + " " + playerGeneration.lastnames[Math.floor(Math.random() * playerGeneration.lastnames.length)];
+
+      this.position = position;
+      this.age = age;
+
+      this.peakAge = this.randomPeakAge();
+      this.potential = this.randomPotential();
+
+      this.ovr = Math.round(this.calculateOvr());
   }
 
-  getAverageScore(): number {
-    return Math.round(this.getOverallScore() / 3);
+  private randomPeakAge(): PeakAge {
+      const r = Math.random();
+
+      if (r < 0.15) return 24;
+      if (r < 0.60) return 28;
+      if (r < 0.90) return 32;
+      return 35;
+  }
+
+  private randomPotential(): number {
+      const r = Math.random();
+
+      if (r < 0.40) return randomInt(55, 69); // Average
+      if (r < 0.75) return randomInt(70, 79); // Good
+      if (r < 0.93) return randomInt(80, 89); // Great
+      if (r < 0.99) return randomInt(90, 94); // Elite
+      return randomInt(95, 99);               // World class
+  }
+
+  private calculateOvr(): number {
+      const START_AGE = 16;
+      const START_PERCENT = 0.45;
+
+      const startingStat = this.potential * START_PERCENT;
+
+      if (this.age <= this.peakAge) {
+          const progress =
+              (this.age - START_AGE) /
+              (this.peakAge - START_AGE);
+
+          return (
+              startingStat +
+              (this.potential - startingStat) * progress
+          );
+      }
+
+      // Decline
+      let stat = this.potential;
+
+      for (let yearsPastPeak = 0;
+            yearsPastPeak < this.age - this.peakAge;
+            yearsPastPeak++) {
+
+          const loss = 0.25 + 0.15 * yearsPastPeak;
+          stat -= loss;
+      }
+
+      return Math.max(stat, 1);
+  }
+
+  ageUp(): boolean { // returns false when the player is forced to retire
+      if (this.age >= 40) {
+          return false;
+      }
+
+      this.age++;
+      this.ovr = Math.round(this.calculateOvr());
+      return true;
   }
 }
 
 class Team {
+  public squad: Player[] = []
+  public lineUp: Player[] = []
   constructor(
     public name: string,
     public budget: number,
     public season: number,
     public formation: '4-3-3' = '4-3-3',
-    public squad: Player[] = []
-  ) {}
+  ) {
+    this.squad = [
+      new Player(Position.GK, randomInt(25, 35)),
+      new Player(Position.GK, randomInt(25, 35)),
+      new Player(Position.DF, randomInt(18, 35)),
+      new Player(Position.DF, randomInt(18, 35)),
+      new Player(Position.DF, randomInt(18, 35)),
+      new Player(Position.DF, randomInt(18, 35)),
+      new Player(Position.DF, randomInt(18, 35)),
+      new Player(Position.DF, randomInt(18, 35)),
+      new Player(Position.MF, randomInt(18, 35)),
+      new Player(Position.MF, randomInt(18, 35)),
+      new Player(Position.MF, randomInt(18, 35)),
+      new Player(Position.MF, randomInt(18, 35)),
+      new Player(Position.MF, randomInt(18, 35)),
+      new Player(Position.FW, randomInt(18, 35)),
+      new Player(Position.FW, randomInt(18, 35)),
+      new Player(Position.FW, randomInt(18, 35)),
+      new Player(Position.FW, randomInt(18, 35)),
+      new Player(Position.FW, randomInt(18, 35)),
+    ]
+    this.lineUp = this.getBestsByPosition(1, Position.GK).concat(
+      this.getBestsByPosition(4, Position.DF).concat(
+        this.getBestsByPosition(3, Position.MF).concat(
+          this.getBestsByPosition(3, Position.FW)
+        )
+      )
+    )
+  }
 
   addPlayer(player: Player): boolean {
-    if (this.budget < player.cost) {
-      return false;
-    }
 
     this.squad = [...this.squad, player];
-    this.budget -= player.cost;
+    this.budget -= 5;
     return true;
   }
 
   getAverageStats() {
     const total = this.squad.reduce(
       (acc, player) => ({
-        def: acc.def + player.def,
-        med: acc.med + player.med,
-        atk: acc.atk + player.atk,
+        ovr: acc.ovr + player.ovr,
       }),
-      { def: 0, med: 0, atk: 0 }
+      { ovr: 0 }
     );
 
-    return {
-      def: Math.round(total.def / this.squad.length),
-      med: Math.round(total.med / this.squad.length),
-      atk: Math.round(total.atk / this.squad.length),
-    };
+    return Math.round(total.ovr / this.squad.length);
+  }
+
+  getBestsByPosition(bestX: number, position: Position): Player[] {
+    return this.squad
+        .filter(player => player.position === position)
+        .sort((a, b) => b.ovr - a.ovr)
+        .slice(0, bestX);
   }
 }
 
@@ -214,27 +322,6 @@ class GameEvent {
   constructor(public title: string, public description: string, public choices: EventChoice[]) {}
 }
 
-const initialSquad: Player[] = [
-  new Player(1, 'Sergio Vega', 'GK', 82, 55, 20, 0),
-  new Player(2, 'Mateo Cruz', 'DF', 81, 50, 18, 0),
-  new Player(3, 'Luca Ortiz', 'DF', 78, 47, 16, 0),
-  new Player(4, 'Nico Rios', 'DF', 79, 48, 17, 0),
-  new Player(5, 'Tomás Leiva', 'DF', 77, 49, 15, 0),
-  new Player(6, 'Bruno Salas', 'MF', 66, 86, 49, 0),
-  new Player(7, 'Iker Mendez', 'MF', 68, 84, 51, 0),
-  new Player(8, 'Dani Ferrer', 'MF', 65, 82, 47, 0),
-  new Player(9, 'Ariel Sol', 'FW', 58, 71, 89, 0),
-  new Player(10, 'Paolo Varela', 'FW', 57, 69, 87, 0),
-  new Player(11, 'Javi Oliva', 'FW', 60, 74, 85, 0),
-];
-
-const transferTargets: Player[] = [
-  new Player(101, 'Elías Marín', 'DF', 88, 55, 24, 3400000),
-  new Player(102, 'Renzo Paredes', 'MF', 70, 91, 58, 4800000),
-  new Player(103, 'Mauro Lazo', 'FW', 62, 72, 94, 5600000),
-  new Player(104, 'César Navas', 'GK', 90, 60, 21, 4100000),
-  new Player(105, 'Igor Tellez', 'MF', 72, 87, 64, 5200000),
-];
 
 const eventDeck: GameEvent[] = [
   new GameEvent(
@@ -258,7 +345,7 @@ const eventDeck: GameEvent[] = [
 ];
 
 function App() {
-  const [team, setTeam] = useState<Team>(new Team('Atlético Norte', 12000000, 1, '4-3-3', initialSquad));
+  const [team, setTeam] = useState<Team>(new Team('Atlético Norte', 12000000, 1, '4-3-3'));
 
   const [eventIndex, setEventIndex] = useState(0);
   const [messages, setMessages] = useState<string[]>(['Choose your first priority for the season.']);
@@ -270,18 +357,18 @@ function App() {
   const handleChoice = (choice: EventChoice) => {
     let nextMessage = choice.effect;
 
-    if (choice.id.startsWith('buy')) {
-      const target = transferTargets[Math.floor(Math.random() * transferTargets.length)];
-      const nextTeam = new Team(team.name, team.budget, team.season, team.formation, [...team.squad]);
-      const wasAdded = nextTeam.addPlayer(target);
+    // if (choice.id.startsWith('buy')) {
+    //   const target = transferTargets[Math.floor(Math.random() * transferTargets.length)];
+    //   const nextTeam = new Team(team.name, team.budget, team.season, team.formation, [...team.squad]);
+    //   const wasAdded = nextTeam.addPlayer(target);
 
-      if (wasAdded) {
-        setTeam(nextTeam);
-        nextMessage = `Signed ${target.name} for ${target.cost.toLocaleString()} credits.`;
-      } else {
-        nextMessage = `The board rejected ${target.name} because the budget is too tight.`;
-      }
-    }
+    //   if (wasAdded) {
+    //     setTeam(nextTeam);
+    //     nextMessage = `Signed ${target.name} for ${target.cost.toLocaleString()} credits.`;
+    //   } else {
+    //     nextMessage = `The board rejected ${target.name} because the budget is too tight.`;
+    //   }
+    // }
 
     setMessages((current) => [...current, `${choice.label}: ${nextMessage}`]);
     setEventIndex((value) => value + 1);
@@ -313,23 +400,23 @@ function App() {
 
           <div className="pitch">
             <div className="pitch-line">
-              <div className="player-card goalkeeper">{team.squad[0]?.name} ({team.squad[0]?.getAverageScore()})</div>
+              <div className="player-card goalkeeper">{team.lineUp[0]?.name} ({team.squad[0]?.ovr})</div>
             </div>
             <div className="pitch-line">
-              <div className="player-card">{team.squad[1]?.name} ({team.squad[1]?.getAverageScore()})</div>
-              <div className="player-card">{team.squad[2]?.name} ({team.squad[2]?.getAverageScore()})</div>
-              <div className="player-card">{team.squad[3]?.name} ({team.squad[3]?.getAverageScore()})</div>
-              <div className="player-card">{team.squad[4]?.name} ({team.squad[4]?.getAverageScore()})</div>
+              <div className="player-card">{team.lineUp[1]?.name} ({team.squad[1]?.ovr})</div>
+              <div className="player-card">{team.lineUp[2]?.name} ({team.squad[2]?.ovr})</div>
+              <div className="player-card">{team.lineUp[3]?.name} ({team.squad[3]?.ovr})</div>
+              <div className="player-card">{team.lineUp[4]?.name} ({team.squad[4]?.ovr})</div>
             </div>
             <div className="pitch-line">
-              <div className="player-card">{team.squad[5]?.name} ({team.squad[5]?.getAverageScore()})</div>
-              <div className="player-card">{team.squad[6]?.name} ({team.squad[6]?.getAverageScore()})</div>
-              <div className="player-card">{team.squad[7]?.name} ({team.squad[7]?.getAverageScore()})</div>
+              <div className="player-card">{team.lineUp[5]?.name} ({team.squad[5]?.ovr})</div>
+              <div className="player-card">{team.lineUp[6]?.name} ({team.squad[6]?.ovr})</div>
+              <div className="player-card">{team.lineUp[7]?.name} ({team.squad[7]?.ovr})</div>
             </div>
             <div className="pitch-line">
-              <div className="player-card">{team.squad[8]?.name} ({team.squad[8]?.getAverageScore()})</div>
-              <div className="player-card">{team.squad[9]?.name} ({team.squad[9]?.getAverageScore()})</div>
-              <div className="player-card">{team.squad[10]?.name} ({team.squad[10]?.getAverageScore()})</div>
+              <div className="player-card">{team.lineUp[8]?.name} ({team.squad[8]?.ovr})</div>
+              <div className="player-card">{team.lineUp[9]?.name} ({team.squad[9]?.ovr})</div>
+              <div className="player-card">{team.lineUp[10]?.name} ({team.squad[10]?.ovr})</div>
             </div>
           </div>
         </section>
@@ -340,9 +427,8 @@ function App() {
             <p>Current squad quality and outlook.</p>
           </div>
           <ul className="stats-list">
-            <li><span>def</span><strong>{averageStats.def}</strong></li>
-            <li><span>Chance gen.</span><strong>{averageStats.med}</strong></li>
-            <li><span>Goal scoring</span><strong>{averageStats.atk}</strong></li>
+            {team.squad.map((player) => 
+                <li>[{player.position}] {player.name} ({player.ovr})</li>)}
           </ul>
           <div className="message-box" role="log" aria-live="polite">
             {messages.map((entry, index) => (

@@ -1,0 +1,71 @@
+[
+    {
+        "text": "Enfocarse en scouting",
+        "effects": [
+            { "magnitude": 1, "property": "scouting" }
+        ]
+    },
+    {
+        "text": "Enfocarse en las juveniles",
+        "effects": [
+            { "magnitude": 1, "property": "youth-academy" }
+        ]
+    },
+    {
+        "text": "Enfocarse en mejorar las tácticas",
+        "effects": [
+            { "magnitude": 1, "property": "tactical" }
+        ]
+    },
+    {
+        "text": "Enfocarse en el entrenamiento físico",
+        "effects": [
+            { "magnitude": 1, "property": "development" }
+        ]
+    },
+    {
+        "text": "Enfocarse en preparar los partidos importantes",
+        "effects": [
+            { "magnitude": 1, "property": "big-game" }
+        ]
+    },
+    {
+        "text": "Enfocarse en el ánimo del vestuario",
+        "effects": [
+            { "magnitude": 1, "property": "team-amenity" }
+        ]
+    },
+    {
+        "text": "Enfocarse en oportunidades comerciales",
+        "effects": [
+            { "magnitude": 1, "property": "financial" }
+        ]
+    },
+    {
+        "text": "Pretemporada físicamente rigurosa",
+        "effects": [
+            { "magnitude": 2, "property": "development" },
+            { "magnitude": -1, "property": "fatigue-gain" }
+        ]
+    },
+    {
+        "text": "Pretemporada frente al pizarrón",
+        "effects": [
+            { "magnitude": 2, "property": "big-game" },
+            { "magnitude": -1, "property": "team-amenity" }
+        ]
+    },
+    {
+        "text": "Pretemporada con la reserva",
+        "effects": [
+            { "magnitude": 2, "property": "youth-academy" },
+            { "magnitude": -1, "property": "tactical" }
+        ]
+    },
+    {
+        "text": "Entrenamiento de medios",
+        "effects": [
+            { "magnitude": 2, "property": "fans-amenity" }
+        ]
+    }
+]
