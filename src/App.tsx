@@ -36,7 +36,7 @@ const eventDeck: GameEvent[] = [
 ];
 
 function App() {
-  const [team] = useState<Team>(new Team('Atlético Norte', 12000000, 1, '4-3-3'));
+  const [team, setTeam] = useState<Team>(new Team('Atlético Norte', 12000000, 1, '4-3-3'));
 
   const [eventIndex, setEventIndex] = useState(0);
   const [messages, setMessages] = useState<string[]>(['Choose your first priority for the season.']);
@@ -76,21 +76,21 @@ function App() {
 
           <div className="pitch">
             <div className="pitch-line">
-                <PlayerChip player={team.goalkeeper} type="lineUp" team={team}></PlayerChip>
+                <PlayerChip player={team.goalkeeper} type="lineUp" team={team} setTeam={setTeam}></PlayerChip>
             </div>
             <div className="pitch-line">
               {team.defenders.map((player) => (
-                <PlayerChip player={player} type="lineUp" team={team}></PlayerChip>
+                <PlayerChip player={player} type="lineUp" team={team} setTeam={setTeam}></PlayerChip>
               ))}
             </div>
             <div className="pitch-line">
               {team.midfielders.map((player) => (
-                <PlayerChip player={player} type="lineUp" team={team}></PlayerChip>
+                <PlayerChip player={player} type="lineUp" team={team} setTeam={setTeam}></PlayerChip>
               ))}
             </div>
             <div className="pitch-line">
               {team.forwards.map((player) => (
-                <PlayerChip player={player} type="lineUp" team={team}></PlayerChip>
+                <PlayerChip player={player} type="lineUp" team={team} setTeam={setTeam}></PlayerChip>
               ))}
             </div>
           </div>
@@ -109,7 +109,7 @@ function App() {
           <ul className="stats-list">
             <li>Average squad rating: {averageStats}</li>
             {team.squad.map((player) => (
-              <PlayerChip player={player} type="list" team={team}></PlayerChip>
+              <PlayerChip player={player} type="list" team={team} setTeam={setTeam}></PlayerChip>
             ))}
           </ul>
           <div className="message-box" role="log" aria-live="polite">

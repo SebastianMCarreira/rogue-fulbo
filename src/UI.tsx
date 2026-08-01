@@ -4,13 +4,14 @@ import { Team } from './team'
 type PlayerChipProps = {
     player: Player;
     type: string;
-    team: Team
+    team: Team;
+    setTeam?: React.Dispatch<React.SetStateAction<Team>>;
 };
 
-export function PlayerChip({ player, type, team }: PlayerChipProps) {
+export function PlayerChip({ player, type, team, setTeam }: PlayerChipProps) {
     return (
         <div
-            className="player-card" onClick={() => {select(player.id, team)}}
+            className="player-card" onClick={() => {select(player.id, team, setTeam)}}
             id={player.id}
         >   
             <span className={`player-position ${
@@ -24,7 +25,7 @@ export function PlayerChip({ player, type, team }: PlayerChipProps) {
 
 
 
-function select(playerId, team): void {
+function select(playerId, team, setTeam): void {
     const playerMenu = document.getElementById("player-menu");
     const playerChip = document.getElementById(playerId);
     if (!globalThis.runningSubstitution) {
@@ -42,6 +43,9 @@ function select(playerId, team): void {
             console.error("Something went wrong!!!!!!!!!!!!!!!!!!!!!!!!!!!!!")
         }
         team.substitute(playerId, globalThis.selectedPlayerB);
+        const newTeam = team.clone();
+        setTeam(newTeam);
+        closePlayerMenu()
         globalThis.runningSubstitution = false;
         globalThis.selectedPlayerB = undefined;
     }

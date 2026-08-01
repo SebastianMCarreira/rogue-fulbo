@@ -25,8 +25,8 @@ export type PeakAge = 24 | 28 | 32 | 35;
 
 export class Player {
   readonly position: Position;
-  readonly peakAge: PeakAge;
-  readonly potential: number;
+  private peakAge: PeakAge;
+  private potential: number;
 
   age: number;
   ovr: number;
@@ -117,5 +117,25 @@ export class Player {
       return "50"
     }
     return "40"
+  }
+
+  setPeakAge(newPeakAge: PeakAge): void {
+    this.peakAge = newPeakAge;
+    this.ovr = Math.round(this.calculateOvr());
+  }
+
+  setPotential(newPotential: number): void {
+    this.potential = newPotential;
+    this.ovr = Math.round(this.calculateOvr());
+  }
+
+  clone(): Player {
+    const clonedPlayer = new Player(this.position, this.age);
+    clonedPlayer.name = this.name;
+    clonedPlayer.id = this.id;
+    clonedPlayer.setPeakAge(this.peakAge);
+    clonedPlayer.setPotential(this.potential);
+    clonedPlayer.ovr = this.ovr;
+    return clonedPlayer;
   }
 }

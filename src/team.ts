@@ -104,44 +104,6 @@ export class Team {
     return player.position
   }
 
-  removeFromLineUp(player: Player) {
-    let indexOf: number
-    switch(player.position) {
-      case Position.GK:
-        this.goalkeeper = null;
-        break;
-      case Position.DF:
-        indexOf = this.defenders.indexOf(player);
-        this.defenders.splice(indexOf, 1);
-        break;
-      case Position.MF:
-        indexOf = this.midfielders.indexOf(player);
-        this.midfielders.splice(indexOf, 1);
-        break;
-      case Position.FW:
-        indexOf = this.forwards.indexOf(player);
-        this.forwards.splice(indexOf, 1);
-        break;
-    }
-  }
-
-  addToLineUp(player: Player) {
-    switch(player.position) {
-      case Position.GK:
-        this.goalkeeper = player;
-        break;
-      case Position.DF:
-        this.defenders.push(player);
-        break;
-      case Position.MF:
-        this.midfielders.push(player);
-        break;
-      case Position.FW:
-        this.forwards.push(player);
-        break;
-    }
-  }
-
   printLineUp() {
     console.log(this.goalkeeper.shortName());
     console.log(this.defenders.map((player) => {return player.shortName()}))
@@ -167,8 +129,34 @@ export class Team {
     const subIndex = this.squad.indexOf(subbedInPlayer);
     this.squad.splice(subIndex, 1);
     this.squad.push(subbedOutPlayer)
-    this.removeFromLineUp(subbedOutPlayer)
-    this.addToLineUp(subbedInPlayer)
-    this.printLineUp()
+    switch (subbedOutPlayer.position) {
+      case Position.GK:
+        this.goalkeeper = subbedInPlayer;
+        break;
+      case Position.DF:
+        const defIndex = this.defenders.indexOf(subbedOutPlayer);
+        this.defenders[defIndex] = subbedInPlayer;
+        break;
+      case Position.MF:
+        const midIndex = this.midfielders.indexOf(subbedOutPlayer);
+        this.midfielders[midIndex] = subbedInPlayer;
+        break;
+      case Position.FW:
+        const fowIndex = this.forwards.indexOf(subbedOutPlayer);
+        this.forwards[fowIndex] = subbedInPlayer;
+        break;
+    }
+    this.squad[subIndex] = subbedOutPlayer;
+
+  }
+
+  clone(): Team {
+    const clonedTeam = new Team(this.name, this.budget, this.season, this.formation);
+    clonedTeam.squad = this.squad.map(player => player.clone());
+    clonedTeam.goalkeeper = this.goalkeeper ? this.goalkeeper.clone() : null;
+    clonedTeam.defenders = this.defenders.map(player => player.clone());
+    clonedTeam.midfielders = this.midfielders.map(player => player.clone());
+    clonedTeam.forwards = this.forwards.map(player => player.clone());
+    return clonedTeam;
   }
 }
