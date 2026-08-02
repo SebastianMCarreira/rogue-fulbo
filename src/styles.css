@@ -64,6 +64,8 @@ button { font: inherit; }
 .player-position { background: rgba(4, 6, 7, 0.25); color: rgb(207, 207, 207); font-weight: 500; font-size: small; border-radius: 50px; padding: 3px;}
 .player-menu { padding: 2px; background: rgb(79 95 107); position: absolute; border-radius: 50px}
 .player-menu>span { padding: 2px; font-size: large; }
+.player-menu button { background: transparent; border: 0; cursor: pointer; padding: 2px; font-size: large; }
+.substitution-hint { color: #7ed4ff; margin: 12px 0 0; }
 
 .stats-list { list-style: none; padding: 0; margin: 0 0 16px; display: grid; gap: 10px; }
 .stats-list li { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.08); }
