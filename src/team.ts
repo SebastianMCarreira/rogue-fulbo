@@ -127,8 +127,6 @@ export class Team {
       subbedOutPlayer = playerA
     }
     const subIndex = this.squad.indexOf(subbedInPlayer);
-    this.squad.splice(subIndex, 1);
-    this.squad.push(subbedOutPlayer)
     switch (subbedOutPlayer.position) {
       case Position.GK:
         this.goalkeeper = subbedInPlayer;
